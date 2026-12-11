@@ -54,11 +54,14 @@ export class AuthService extends BaseService {
   }
 
   /**
-   * Authenticate a User (Customer, Staff, or Owner)
+   * Authenticate a User (Customer, Staff, or Owner) via the unified login portal.
    * Links any unlinked orders matching their email to their userId for seamless order tracking.
    */
   async login(loginDto) {
-    const email = loginDto.email || 'owner@rofrage.com';
+    const email = String(loginDto?.email || '').trim().toLowerCase();
+    if (!email) {
+      throw AppError.badRequest('Email address is required');
+    }
     const user = await this.#verifyUserCredentials(email, loginDto.password);
 
     if (this.orderRepository) {
@@ -84,7 +87,10 @@ export class AuthService extends BaseService {
    * Dedicated Admin Studio Login (Strictly requires 'Owner' or 'Staff' role)
    */
   async adminLogin(adminLoginDto) {
-    const email = adminLoginDto.email || 'owner@rofrage.com';
+    const email = String(adminLoginDto?.email || '').trim().toLowerCase();
+    if (!email) {
+      throw AppError.badRequest('Email address is required');
+    }
     const user = await this.#verifyUserCredentials(email, adminLoginDto.password);
 
     if (user.role !== 'Owner' && user.role !== 'Staff') {
@@ -135,14 +141,14 @@ export class AuthService extends BaseService {
 
   async #verifyUserCredentials(email, password) {
     const user = await this.repository.findByEmail(email);
-    if (!user) {
+    if (!user || user.active === false) {
       throw AppError.unauthorized('Invalid email or password');
     }
 
     if (user.lockedUntil && Date.now() < user.lockedUntil) {
       const remainingMinutes = Math.ceil((user.lockedUntil - Date.now()) / 60000);
       throw AppError.tooManyRequests(
-        `Account locked due to multiple failed attempts. Try again in ${remainingMinutes} minute(s).`
+        `Too many failed sign-in attempts. Try again in ${remainingMinutes} minute(s).`
       );
     }
 
@@ -169,14 +175,12 @@ export class AuthService extends BaseService {
 
       if (shouldLock) {
         throw AppError.tooManyRequests(
-          'Account locked for 15 minutes following multiple unsuccessful attempts.'
+          'Account temporarily locked due to multiple failed attempts. Try again later.'
         );
       }
 
-      const remaining = config.security.maxLoginAttempts - nextFailures;
-      throw AppError.unauthorized(
-        `Invalid credentials. ${remaining} attempts remaining before temporary lockout.`
-      );
+      // Uniform message prevents account enumeration (never hint whether email exists or attempts remain)
+      throw AppError.unauthorized('Invalid email or password');
     }
 
     if (user.failedAttempts > 0 || user.lockedUntil) {

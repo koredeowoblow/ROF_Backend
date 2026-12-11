@@ -34,16 +34,16 @@ export class AuthValidator extends BaseValidator {
 
   static validateAdminLogin(body = {}) {
     return BaseValidator.validate(body, (data, errors) => {
-      if (data.email !== undefined && data.email !== '' && !BaseValidator.isValidEmail(data.email)) {
-        errors.email = 'Valid admin email address is required';
+      if (!BaseValidator.isValidEmail(data.email)) {
+        errors.email = 'Valid email address is required';
       }
       if (!BaseValidator.isNonEmptyString(data.password, 1, 128)) {
-        errors.password = 'Studio password is required';
+        errors.password = 'Password is required';
       }
     });
   }
 
   static validateLogin(body = {}) {
-    return AuthValidator.validateAdminLogin(body);
+    return AuthValidator.validateCustomerLogin(body);
   }
 }

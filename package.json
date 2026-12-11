@@ -15,7 +15,7 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "helmet": "^8.0.0",
-    "mongoose": "^8.10.1"
+    "mongoose": "^9.13.4"
   },
   "engines": {
     "node": ">=20.0.0"

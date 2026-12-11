@@ -12,6 +12,10 @@ const ContentSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.Mixed,
       required: true,
     },
+    hero: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
     delivery: {
       type: mongoose.Schema.Types.Mixed,
       required: true,

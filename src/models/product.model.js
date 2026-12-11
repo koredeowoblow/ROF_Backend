@@ -109,6 +109,36 @@ const ProductSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
+    lookLabel: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    shortTitle: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    fabricWeight: {
+      type: String,
+      default: '320 GSM Combed Cotton',
+      trim: true,
+    },
+    fitCut: {
+      type: String,
+      default: 'Boxy Dropped-Shoulder Lagos Cut',
+      trim: true,
+    },
+    printMethod: {
+      type: String,
+      default: 'Multi-Layer Plastisol Screenprint',
+      trim: true,
+    },
+    careNote: {
+      type: String,
+      default: 'Cold wash inside-out. Shade dry. Do not iron directly over print.',
+      trim: true,
+    },
     price: {
       type: Number,
       required: true,

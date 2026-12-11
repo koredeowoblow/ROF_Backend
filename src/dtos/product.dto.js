@@ -36,6 +36,12 @@ export class ProductResponseDTO extends BaseDTO {
     this.colourKey = product.colourKey || 'black';
     this.swatch = product.swatch || '#141312';
     this.print = String(product.print || '');
+    this.lookLabel = String(product.lookLabel || `Look ${String(product.position || 1).padStart(2, '0')}`);
+    this.shortTitle = String(product.shortTitle || this.name.replace(/\s+Tee$/i, ''));
+    this.fabricWeight = String(product.fabricWeight || '320 GSM Combed Cotton');
+    this.fitCut = String(product.fitCut || 'Boxy Dropped-Shoulder Lagos Cut');
+    this.printMethod = String(product.printMethod || 'Multi-Layer Plastisol Screenprint');
+    this.careNote = String(product.careNote || 'Cold wash inside-out. Shade dry.');
     this.price = Number(product.price);
     this.compareAtPrice = product.compareAtPrice ? Number(product.compareAtPrice) : null;
     this.blurb = String(product.blurb || '');
@@ -79,6 +85,12 @@ export class SaveProductRequestDTO extends BaseDTO {
       'colourKey',
       'swatch',
       'print',
+      'lookLabel',
+      'shortTitle',
+      'fabricWeight',
+      'fitCut',
+      'printMethod',
+      'careNote',
       'price',
       'compareAtPrice',
       'blurb',
@@ -128,6 +140,12 @@ export class SaveProductRequestDTO extends BaseDTO {
           : 'black';
     this.swatch = picked.swatch || '#141312';
     this.print = String(picked.print || '').trim();
+    if (picked.lookLabel) this.lookLabel = String(picked.lookLabel).trim();
+    if (picked.shortTitle) this.shortTitle = String(picked.shortTitle).trim();
+    if (picked.fabricWeight) this.fabricWeight = String(picked.fabricWeight).trim();
+    if (picked.fitCut) this.fitCut = String(picked.fitCut).trim();
+    if (picked.printMethod) this.printMethod = String(picked.printMethod).trim();
+    if (picked.careNote) this.careNote = String(picked.careNote).trim();
     this.price = Number(picked.price);
     this.compareAtPrice = picked.compareAtPrice ? Number(picked.compareAtPrice) : null;
     this.blurb = String(picked.blurb || '').trim();

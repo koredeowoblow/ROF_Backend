@@ -52,11 +52,17 @@ export class DatabaseSeeder {
   static async syncProductAndCategoryImages(products, categories) {
     const imagesDir = DatabaseSeeder.resolvePublicImagesDir();
     const cloudinary = new CloudinaryService();
-    const hasLiveCloudinary =
-      cloudinary.isConfigured() &&
-      config.cloudinary?.cloudName &&
-      config.cloudinary.cloudName !== 'rof-rage-studio' &&
-      config.cloudinary.cloudName !== 'demo';
+    const isPlaceholderCloud =
+      !config.cloudinary?.cloudName ||
+      config.cloudinary.cloudName === 'rof-rage-studio' ||
+      config.cloudinary.cloudName === 'demo';
+    const hasLiveCloudinary = cloudinary.isLiveConfigured() && !isPlaceholderCloud;
+
+    if (cloudinary.isLiveConfigured() && isPlaceholderCloud) {
+      logger.warn(
+        `Cloudinary API key/secret are set, but CLOUDINARY_CLOUD_NAME is still '${config.cloudinary?.cloudName}'. Replace CLOUDINARY_CLOUD_NAME in .env with your real Cloudinary Cloud Name and re-run npm run seed to upload images to Cloudinary.`
+      );
+    }
 
     const seededProducts = [];
     for (const prod of products) {
@@ -106,6 +112,12 @@ export class DatabaseSeeder {
       }
       seededCategories.push(copy);
     }
+
+    logger.info(
+      hasLiveCloudinary
+        ? `Cloudinary live sync completed for ${seededProducts.length} products and ${seededCategories.length} categories`
+        : 'Cloudinary live credentials not active; using local /images assets'
+    );
 
     return { seededProducts, seededCategories };
   }
@@ -175,6 +187,11 @@ export class DatabaseSeeder {
     const contentCount = await ContentModel.countDocuments();
     if (contentCount === 0) {
       await ContentModel.create({ id: 'brand-content', ...initialContentConfig });
+    } else {
+      await ContentModel.updateOne(
+        { id: 'brand-content', $or: [{ hero: { $exists: false } }, { hero: {} }] },
+        { $set: { hero: initialContentConfig.hero } }
+      );
     }
 
     const auditCount = await AuditModel.countDocuments();

@@ -838,7 +838,7 @@ export function createInitialUsers() {
       city: 'Lagos',
       state: 'Lagos',
       role: 'Owner',
-      passwordHash: cryptoService.hashPassword('admin'),
+      passwordHash: cryptoService.hashPassword('admin123'),
       failedAttempts: 0,
       lockedUntil: null,
       createdAt: '2026-01-01T00:00:00Z',
